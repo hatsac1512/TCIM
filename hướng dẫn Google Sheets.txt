@@ -1,0 +1,75 @@
+HƯỚNG DẪN NỐI DASHBOARD VỚI GOOGLE SHEETS
+File dashboard: dashboard for TCIM_version 2_Google Sheets.html
+File code Apps Script: google_sheets_apps_script.gs
+(Bản version 2 dùng Supabase vẫn giữ nguyên.)
+
+Làm một lần, khoảng 10 phút. Nên dùng một tài khoản Google sẽ dùng lâu dài, vì dữ liệu nằm trong Drive của tài khoản này.
+
+BƯỚC 1. Tạo Google Sheet
+- Vào https://sheets.new để tạo một Sheet trống.
+- Đặt tên, ví dụ: TM1 MDS data.
+
+BƯỚC 2. Dán code
+- Trong Sheet, chọn Extensions (Tiện ích mở rộng) → Apps Script.
+- Xóa hết code mẫu trong file Code.gs.
+- Mở file google_sheets_apps_script.gs bằng Notepad, chép toàn bộ nội dung rồi dán vào.
+- Bấm biểu tượng Save (đĩa mềm).
+
+BƯỚC 3. Chạy setup một lần
+- Ở thanh trên cùng, chọn hàm "setup" rồi bấm Run.
+- Lần đầu, Google sẽ hỏi quyền: Review permissions → chọn tài khoản → Advanced → "Go to ... (unsafe)" → Allow.
+  Google hiện cảnh báo này vì code do mình tự viết, chưa qua kiểm duyệt của Google. Code chỉ đọc và ghi vào Sheet này.
+- Ở Execution log phải thấy dòng: "Set-up done ... Self-test passed."
+  Nếu thấy "Self-test failed", hãy gửi lại nguyên dòng lỗi.
+- Quay lại Sheet sẽ thấy tab "Records" với 114 cột tiêu đề.
+
+BƯỚC 4. Deploy thành web app
+- Trong Apps Script: Deploy → New deployment.
+- Bấm bánh răng cạnh "Select type" → chọn "Web app".
+- Execute as: Me
+- Who has access: Anyone
+- Bấm Deploy, rồi copy "Web app URL" (dạng https://script.google.com/macros/s/.../exec).
+
+BƯỚC 5. Đưa địa chỉ vào file dashboard (chọn một cách)
+- Cách A: gửi URL cho Claude để build lại file và test thật với Sheet.
+- Cách B: tự dán. Mở file HTML bằng Notepad, tìm dòng   SHEETS_URL:    ""   (gần đầu file),
+  dán URL vào giữa hai dấu ngoặc kép rồi lưu lại.
+
+BƯỚC 6. Kiểm tra
+- Mở file HTML: nếu góc trên hiện "Live · sample data" và không báo lỗi là đã nối được.
+- Nhập thử một hồ sơ rồi Submit. Một dòng mới sẽ hiện trong tab Records.
+
+DÙNG HẰNG NGÀY
+- Mỗi hồ sơ (một nước, một năm) nằm trên một dòng, mỗi câu trả lời một cột.
+- Xuất Excel: File → Download → Microsoft Excel (.xlsx).
+- Sửa một hồ sơ đã Submit: trên form web, chọn lại nước và năm đó (form mở ra với số liệu cũ), sửa rồi bấm Submit;
+  hoặc upload file Excel mới cho cùng nước và năm. Bản Submit sau cùng ghi đè bản cũ (vẫn một dòng cho mỗi hồ sơ).
+  Sheet không giữ bản cũ; nếu cần xem lại số cũ thì dùng File → Version history trong Google Sheets.
+- Form web: ô bắt buộc còn trống có viền cam đứt nét, cạnh nút Submit hiện số ô bắt buộc còn trống
+  (bấm vào đó để nhảy tới ô đầu tiên). Điền xong ô nào thì viền cam của ô đó mất.
+- Xóa một hồ sơ: xóa cả dòng đó.
+- Được thêm cột riêng hoặc đổi thứ tự cột, nhưng KHÔNG đổi tên các tiêu đề cột có sẵn.
+  Nếu lỡ đổi tên thì chạy lại setup, script sẽ thêm lại cột còn thiếu.
+- Dashboard tự làm mới mỗi 60 giây (bản Supabase là 15 giây), để giảm số lần chạy Apps Script vì Google giới hạn số lần chạy mỗi ngày.
+
+FORM EXCEL (NHẬP OFFLINE)
+- Tab Country Submission → hộp giới thiệu → "Download Excel form": tải về file trống "TM1 MDS form.xlsx".
+- Người điền mở bằng Excel, điền các ô màu vàng (ô nào có danh sách thì chọn từ danh sách), rồi lưu lại dạng .xlsx.
+  Mỗi file là một nước, một năm. Nhãn và cấu trúc được khóa (không mật khẩu), chỉ các ô vàng là nhập được.
+  Ô bắt buộc còn trống hiện màu cam; điền xong thì hết màu cam.
+- Điền xong: Country Submission → "Upload completed form" → chọn file.
+- Nếu file thiếu ô bắt buộc hoặc có giá trị sai, dashboard liệt kê từng ô kèm địa chỉ (ví dụ cell C20) và không gửi gì.
+  Sửa trong Excel, lưu lại rồi upload lại.
+- Nếu file đầy đủ, dashboard hỏi xác nhận một lần rồi gửi thẳng vào Google Sheet.
+- Upload file mới cho cùng nước và năm thì ghi đè bản đã Submit trước đó (hộp xác nhận ghi rõ ngày của bản sẽ bị thay).
+- Mới thử với Microsoft Excel. Nếu điền bằng LibreOffice hoặc Google Sheets thì nhớ lưu (hoặc tải về) dạng .xlsx;
+  trường hợp này chưa được thử.
+
+LƯU Ý
+- Ai có file HTML (trong file có URL) đều xem được toàn bộ dữ liệu và gửi được hồ sơ, giống bản Supabase hiện tại.
+  Vì vậy chỉ gửi file cho người cần dùng.
+- Đừng cấp quyền sửa Sheet cho người ngoài: ai có quyền sửa Sheet thì sửa thẳng được dữ liệu.
+- Khi cần sửa code Apps Script, đừng tạo "New deployment" mới vì sẽ ra URL mới. Hãy vào Deploy → Manage deployments →
+  biểu tượng bút chì → Version: New version → Deploy. Làm vậy URL giữ nguyên.
+- Nếu dùng tài khoản Google của tổ chức (Google Workspace), quản trị viên có thể đã tắt lựa chọn "Anyone".
+  Khi đó hãy dùng một tài khoản Gmail.
